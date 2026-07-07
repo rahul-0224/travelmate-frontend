@@ -3,7 +3,7 @@
  * Centralized fetch wrapper with JWT token injection
  */
 const API = (() => {
-    const BASE_URL ='https://travelmate-backend-4ad8.onrender.com';
+    const BASE_URL ='https://travelmate-backend-4ad8.onrender.com/api';
 
     function getToken() { return localStorage.getItem('tm_token'); }
     function setToken(token) { localStorage.setItem('tm_token', token); }
