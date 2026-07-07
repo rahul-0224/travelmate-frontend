@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Plan and optimize your travel routes with TravelMate.">
+    <title>Route Planner — TravelMate</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>TM</text></svg>">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <button class="mobile-toggle" id="mobile-toggle" onclick="toggleSidebar()">Menu</button>
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>TravelMate</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a class="nav-item" href="dashboard.html">Dashboard</a>
+                    <a class="nav-item" href="trips.html">My Trips</a>
+                    <a class="nav-item" href="destinations.html">Destinations</a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Planning</div>
+                    <a class="nav-item" href="routes.html">Route Planner</a>
+                </div>
+                <div class="nav-section" id="admin-nav-section" style="display: none;">
+                    <div class="nav-section-title">Admin</div>
+                    <a class="nav-item" href="admin-destinations.html">Manage Destinations</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="showUserMenu()">
+                    <div class="user-avatar" id="user-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">User</div>
+                        <div class="user-role" id="user-role"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>Route Planner</h1>
+                    <p>Find and optimize travel routes</p>
+                </div>
+                <button class="btn btn-primary" id="btn-add-route">Add Route</button>
+            </div>
+
+            <!-- Route Optimizer Card -->
+            <div class="card mb-lg animate-in">
+                <div class="card-header"><h2>Route Optimizer</h2></div>
+                <div class="route-form">
+                    <div class="form-group">
+                        <label for="opt-source">From</label>
+                        <input type="text" id="opt-source" class="form-control" placeholder="Source city">
+                    </div>
+                    <div class="form-group">
+                        <label for="opt-dest">To</label>
+                        <input type="text" id="opt-dest" class="form-control" placeholder="Destination city">
+                    </div>
+                    <div class="form-group">
+                        <label for="opt-criteria">Criteria</label>
+                        <select id="opt-criteria" class="form-control">
+                            <option value="distance">Shortest Distance</option>
+                            <option value="time">Fastest Time</option>
+                            <option value="cost">Lowest Cost</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" id="btn-optimize" style="margin-bottom: 16px;">Search</button>
+                </div>
+                <div id="optimize-results"></div>
+            </div>
+
+            <!-- All Routes Card -->
+            <div class="card animate-in">
+                <div class="card-header"><h2>All Routes</h2></div>
+                <div class="loading-overlay" id="routes-loading">
+                    <div class="spinner"></div>
+                </div>
+                <div class="empty-state hidden" id="routes-empty">
+                    <h3>No routes yet</h3>
+                    <p>Add routes to start planning.</p>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 12px;" id="routes-list" class="hidden"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Modal</h2>
+                <button class="modal-close" onclick="Modal.hide()">Close</button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <template id="add-route-form-template">
+        <form id="add-route-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="route-source">Source</label>
+                    <input type="text" id="route-source" class="form-control" placeholder="e.g., Chennai" required>
+                </div>
+                <div class="form-group">
+                    <label for="route-dest">Destination</label>
+                    <input type="text" id="route-dest" class="form-control" placeholder="e.g., Bangalore" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="route-distance">Distance (km)</label>
+                    <input type="number" id="route-distance" class="form-control" placeholder="350" min="0" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label for="route-time">Travel Time (hrs)</label>
+                    <input type="number" id="route-time" class="form-control" placeholder="5.5" min="0" step="0.1">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="route-mode">Transport Mode</label>
+                <select id="route-mode" class="form-control">
+                    <option value="Car">Car</option>
+                    <option value="Bus">Bus</option>
+                    <option value="Train">Train</option>
+                    <option value="Flight">Flight</option>
+                    <option value="Bike">Bike</option>
+                    <option value="Taxi">Taxi</option>
+                    <option value="Boat">Boat</option>
+                </select>
+            </div>
+        </form>
+    </template>
+
+    <template id="route-card-template">
+        <div class="route-result-card">
+            <div class="route-icon" data-field="icon"></div>
+            <div class="route-details">
+                <div class="route-path" data-field="path"></div>
+                <div class="route-meta">
+                    <span data-field="distance"></span>
+                    <span data-field="time"></span>
+                    <span data-field="mode"></span>
+                </div>
+            </div>
+            <button class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+        </div>
+    </template>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/pages/routes.js"></script>
+</body>
+</html>

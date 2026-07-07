@@ -1,0 +1,67 @@
+/* ============================================
+   TravelMate - Simple Responsive Rules
+   ============================================ */
+
+@media (max-width: 768px) {
+    /* Main Layout adjustment */
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s ease-in-out;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-left: 0;
+        padding: var(--space-md);
+        padding-top: var(--space-3xl);
+    }
+
+    /* Mobile toggle button */
+    .mobile-toggle {
+        display: flex;
+        position: fixed;
+        top: var(--space-sm);
+        left: var(--space-sm);
+        z-index: 200;
+        width: 40px;
+        height: 40px;
+        background: var(--brown);
+        color: var(--cream);
+        border: 2px solid var(--brown);
+        border-radius: var(--radius-sm);
+        font-size: 1.25rem;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(49, 23, 24, 0.4);
+        z-index: 99;
+        display: none;
+    }
+
+    .sidebar-overlay.active {
+        display: block;
+    }
+
+    /* Header & Forms */
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .route-form {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+    }
+}

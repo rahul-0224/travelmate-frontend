@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Track and manage your trip expenses with TravelMate.">
+    <title>Trip Expenses — TravelMate</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>TM</text></svg>">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <button class="mobile-toggle" id="mobile-toggle" onclick="toggleSidebar()">Menu</button>
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>TravelMate</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a class="nav-item" href="dashboard.html">Dashboard</a>
+                    <a class="nav-item" href="trips.html">My Trips</a>
+                    <a class="nav-item" href="destinations.html">Destinations</a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Planning</div>
+                    <a class="nav-item" href="routes.html">Route Planner</a>
+                </div>
+                <div class="nav-section" id="admin-nav-section" style="display: none;">
+                    <div class="nav-section-title">Admin</div>
+                    <a class="nav-item" href="admin-destinations.html">Manage Destinations</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="showUserMenu()">
+                    <div class="user-avatar" id="user-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">User</div>
+                        <div class="user-role" id="user-role"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <a href="trips.html" class="btn btn-ghost btn-sm" style="margin-bottom: 8px;">Back to Trips</a>
+                    <h1>Trip Expenses</h1>
+                    <p>Track spending for Trip #<span id="trip-id-label">—</span></p>
+                </div>
+                <button class="btn btn-primary" id="btn-add-expense">Add Expense</button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid" style="margin-bottom: 32px;">
+                <div class="stat-card animate-in">
+                    <div class="stat-value" id="stat-total-spent">—</div>
+                    <div class="stat-label">Total Spent</div>
+                </div>
+                <div class="stat-card animate-in">
+                    <div class="stat-value" id="stat-expense-count">—</div>
+                    <div class="stat-label">Expenses</div>
+                </div>
+                <div class="stat-card animate-in">
+                    <div class="stat-value" id="stat-category-count">—</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="card mb-lg animate-in hidden" id="category-breakdown">
+                <div class="card-header"><h2>By Category</h2></div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;" id="category-badges"></div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-overlay" id="expenses-loading">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Expenses Card -->
+            <div class="card animate-in hidden" id="expenses-card">
+                <div class="card-header"><h2>All Expenses</h2></div>
+                <div class="empty-state hidden" id="expenses-empty">
+                    <h3>No expenses recorded</h3>
+                    <p>Add your first expense to start tracking.</p>
+                </div>
+                <div style="overflow-x:auto;" id="expenses-table-wrapper" class="hidden">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenses-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Modal</h2>
+                <button class="modal-close" onclick="Modal.hide()">Close</button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Templates -->
+    <template id="add-expense-form-template">
+        <form id="add-expense-form">
+            <div class="form-group">
+                <label for="exp-category">Category</label>
+                <select id="exp-category" class="form-control">
+                    <option value="Food">Food</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Stay">Stay</option>
+                    <option value="Activity">Activity</option>
+                    <option value="Shopping">Shopping</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="exp-amount">Amount (₹)</label>
+                    <input type="number" id="exp-amount" class="form-control" placeholder="500" min="1" step="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="exp-date">Date</label>
+                    <input type="date" id="exp-date" class="form-control" required>
+                </div>
+            </div>
+        </form>
+    </template>
+
+    <template id="expense-row-template">
+        <tr>
+            <td data-field="date"></td>
+            <td><span class="category-badge" data-field="category"></span></td>
+            <td class="amount" data-field="amount"></td>
+        </tr>
+    </template>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/pages/expenses.js"></script>
+</body>
+</html>

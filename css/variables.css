@@ -1,0 +1,62 @@
+/* ============================================
+   TravelMate - Design Tokens
+   Clean Light Theme: Cream + Deep Brown
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    /* Core Palette */
+    --cream: #FFF6CF;
+    --brown: #311718;
+
+    /* Backgrounds */
+    --bg-primary: #FFF6CF;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #fffbe6;
+    --bg-sidebar: #311718;
+    --bg-input: #ffffff;
+    --bg-input-focus: #ffffff;
+
+    /* Text */
+    --text-primary: #311718;
+    --text-secondary: rgba(49, 23, 24, 0.65);
+    --text-muted: rgba(49, 23, 24, 0.4);
+    --text-on-dark: #FFF6CF;
+    --text-on-dark-muted: rgba(255, 246, 207, 0.6);
+
+    /* Borders */
+    --border: rgba(49, 23, 24, 0.12);
+    --border-strong: rgba(49, 23, 24, 0.2);
+
+    /* Accents */
+    --accent: #311718;
+    --accent-green: #2e7d32;
+    --accent-red: #c62828;
+    --accent-orange: #e65100;
+    --accent-blue: #1565c0;
+
+    /* Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-full: 50%;
+
+    /* Spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+    --space-3xl: 64px;
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.25s ease;
+
+    /* Sidebar */
+    --sidebar-width: 260px;
+}
