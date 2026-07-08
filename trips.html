@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage and track all your travel adventures with TravelMate.">
+    <title>My Trips — TravelMate</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>TM</text></svg>">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="app-layout">
+        <button class="mobile-toggle" id="mobile-toggle" onclick="toggleSidebar()">Menu</button>
+        <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>TravelMate</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a class="nav-item" href="dashboard.html">Dashboard</a>
+                    <a class="nav-item" href="trips.html">My Trips</a>
+                    <a class="nav-item" href="destinations.html">Destinations</a>
+                </div>
+                <div class="nav-section">
+                    <div class="nav-section-title">Planning</div>
+                    <a class="nav-item" href="routes.html">Route Planner</a>
+                </div>
+                <div class="nav-section" id="admin-nav-section" style="display: none;">
+                    <div class="nav-section-title">Admin</div>
+                    <a class="nav-item" href="admin-destinations.html">Manage Destinations</a>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="showUserMenu()">
+                    <div class="user-avatar" id="user-avatar">?</div>
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">User</div>
+                        <div class="user-role" id="user-role"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <div>
+                    <h1>My Trips</h1>
+                    <p>Manage and track all your travel adventures</p>
+                </div>
+                <button class="btn btn-primary" id="btn-new-trip">New Trip</button>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-overlay" id="trips-loading">
+                <div class="spinner"></div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state hidden" id="trips-empty">
+                <h3>No trips yet</h3>
+                <p>Create your first trip and start exploring!</p>
+                <button class="btn btn-primary" id="btn-create-first-trip">Create Trip</button>
+            </div>
+
+            <!-- Trips Grid -->
+            <div class="card-grid hidden" id="trips-grid"></div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Modal</h2>
+                <button class="modal-close" onclick="Modal.hide()">Close</button>
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer"></div>
+        </div>
+    </div>
+
+    <!-- Create Form Template -->
+    <template id="create-trip-form-template">
+        <form id="create-trip-form">
+            <div class="form-group">
+                <label for="trip-title">Trip Title</label>
+                <input type="text" id="trip-title" class="form-control" placeholder="e.g., Goa Beach Vacation" required>
+            </div>
+            <div class="form-group">
+                <label for="trip-category">Category</label>
+                <select id="trip-category" class="form-control">
+                    <option value="Leisure">Leisure</option>
+                    <option value="Business">Business</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Cultural">Cultural</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="trip-start">Start Date</label>
+                    <input type="date" id="trip-start" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="trip-end">End Date</label>
+                    <input type="date" id="trip-end" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="trip-budget">Budget (₹)</label>
+                <input type="number" id="trip-budget" class="form-control" placeholder="25000" min="0" step="100" required>
+            </div>
+        </form>
+    </template>
+
+    <!-- Edit Form Template -->
+    <template id="edit-trip-form-template">
+        <form id="edit-trip-form">
+            <input type="hidden" id="edit-trip-id">
+            <div class="form-group">
+                <label for="edit-trip-title">Trip Title</label>
+                <input type="text" id="edit-trip-title" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label for="edit-trip-category">Category</label>
+                <select id="edit-trip-category" class="form-control">
+                    <option value="Leisure">Leisure</option>
+                    <option value="Business">Business</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Cultural">Cultural</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="edit-trip-start">Start Date</label>
+                    <input type="date" id="edit-trip-start" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-trip-end">End Date</label>
+                    <input type="date" id="edit-trip-end" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="edit-trip-budget">Budget (₹)</label>
+                <input type="number" id="edit-trip-budget" class="form-control" min="0" step="100" required>
+            </div>
+        </form>
+    </template>
+
+    <!-- Trip Card Template -->
+    <template id="trip-card-template">
+        <div class="animate-in">
+            <div class="trip-card">
+                <span class="trip-category" data-field="category"></span>
+                <div class="trip-title" data-field="title"></div>
+                <div class="trip-traveler" data-field="traveler" style="font-size: 13px; color: var(--text-muted, #888); margin-bottom: 6px;"></div>
+                <div class="trip-dates" data-field="dates"></div>
+                <div class="trip-budget">
+                    <div>
+                        <div class="budget-label">Budget</div>
+                        <div class="budget-value" data-field="budget"></div>
+                    </div>
+                    <div class="text-right">
+                        <div class="budget-label">Spent</div>
+                        <div class="budget-value" data-field="spent"></div>
+                    </div>
+                </div>
+                <div class="budget-bar-container">
+                    <div class="budget-bar"><div class="budget-bar-fill" data-field="bar-fill"></div></div>
+                    <div class="budget-bar-text">
+                        <span data-field="bar-pct"></span>
+                        <span data-field="bar-left"></span>
+                    </div>
+                </div>
+                <div class="trip-actions" style="margin-top: 16px;">
+                    <a class="btn btn-ghost btn-sm" data-field="link-itinerary">Itinerary</a>
+                    <a class="btn btn-ghost btn-sm" data-field="link-expenses">Expenses</a>
+                    <button class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+                    <button class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/toast.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/auth-guard.js"></script>
+    <script src="js/sidebar.js"></script>
+    <script src="js/pages/trips.js"></script>
+</body>
+</html>
